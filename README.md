@@ -4,7 +4,7 @@ DeepSeek Harness 插件：**你提问后，模型回答完毕播放提示音；�
 
 ## 功能
 
-- **回答完毕响铃**：整轮回答（含工具调用）结束的瞬间响 —— 边沿触发，不会在流式输出中间态误响；
+- **回答完毕响铃**：整轮回答（含工具调用）结束的瞬间响 —— 边沿触发，不会在流式输出中间态误响；**任意会话（含后台）回答完毕都会响**，回答中切换会话不会误响；
 - **审批响铃**：任务运行中弹出审批请求（需要你确认/拒绝）时响，按 `approvalId` 去重，只在**新审批**出现时响一次；
 - **双音效分离**：回答完毕用 `assets/alert.mp3`（或 `config.soundPath`），审批用 `assets/sp.mp3`（或任意 `sp.*` 音频 / `config.approvalSoundPath`）；
 - 换音无需重启：覆盖文件 / 改配置后刷新页面即生效（音频路由 `no-cache`）；
@@ -19,7 +19,7 @@ DeepSeek Harness 插件：**你提问后，模型回答完毕播放提示音；�
 dsh plugin --profile web add github:GXY00/dsh-alert-plugin
 
 # 锁定版本（推荐）
-dsh plugin --profile web add github:GXY00/dsh-alert-plugin#v0.1.0
+dsh plugin --profile web add github:GXY00/dsh-alert-plugin#v1.0.0
 ```
 
 安装完成后**重启 `dsh web`**。
@@ -63,13 +63,13 @@ dsh plugin --profile web remove alert-plugin
 
 ## 已知边界
 
-- 只对**当前选中的会话**响铃；后台 / 子代理会话的完成或审批不响；
+- **子代理会话**的完成或审批不响（后台普通会话完成会响）；
 - 页面完全没有任何用户交互时，首次响铃可能被浏览器自动播放策略拦截（静默），此后任意一次点击页面即可恢复；
 - 审批响铃只对**审批类请求**（approval）触发；模型用 `ask_user_question` 提问不响（如需可再扩展）。
 
 ## 工作原理
 
-- **回答完毕信号**：客户端 `sessions` 服务的会话快照中，每个会话有 `running: boolean`（整轮回答期间为 `true`，答完翻 `false`）。插件监听**当前会话** `running` 从 `true → false` 的跳变。
+- **回答完毕信号**：客户端 `sessions` 服务的会话快照中，每个会话有 `running: boolean`（整轮回答期间为 `true`，答完翻 `false`）。插件维护 `sessionId → running` 映射，观察**所有非子代理会话**（含后台）的 `running` 跳变，任一会话 `true → false` 即响；切换会话不改变任何会话的 running，因此不会误响；页面加载时已存在的运行状态记为基线，不误响。
 - **审批信号**：审批到达时（`approval/requested`），当前会话快照的 `pending` 数组会出现 `kind === 'approval'` 的等待项。插件通过 `sessions.binding(current).session` 订阅该快照，按 `approvalId` 去重，**新审批出现即响**；页面加载时已存在的审批记为已见，不误响。
 - **音频供给**：Host 端用 `ctx.webServer` 注册两条精确路由 —— `/alert-sound`（回答完毕）与 `/alert-approval-sound`（审批），每次请求重新读盘返回音频文件；浏览器 `new Audio(url).play()`。
 - **双面 bundle**：`cordis.patch.yml` 一个 host 条目；`dsh.client` 声明让客户端半区被自动发现。客户端零依赖。

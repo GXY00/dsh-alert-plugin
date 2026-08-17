@@ -1,0 +1,11 @@
+# alert-plugin bundle patch —— 顶层必须是 loader 补丁条目数组。
+# 向根条目列表插入一个 host 条目；客户端半区（播放逻辑）由 dsh.client
+# 扫描同一条目名自动发现，浏览器从 /plugins/alert-plugin/client.js 拉取。
+#
+# 提示音文件默认读取本插件 assets/ 目录（优先 alert.mp3，其次任意音频文件）；
+# 也可通过 config.soundPath 指定任意绝对路径，例如：
+#   config:
+#     soundPath: 'D:\\sounds\\my-alert.wav'
+- insert:
+    - id: alert-plugin
+      name: alert-plugin

@@ -1,0 +1,29 @@
+{
+  "name": "alert-plugin",
+  "version": "0.1.0",
+  "description": "DeepSeek Harness 回答完成提示音插件：模型回答完毕后播放用户提供的提示音文件",
+  "type": "module",
+  "main": "src/index.js",
+  "exports": {
+    ".": "./src/index.js",
+    "./client": "./lib/client.js",
+    "./package.json": "./package.json"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": []
+    }
+  },
+  "files": [
+    "src",
+    "lib",
+    "assets",
+    "cordis.patch.yml",
+    "README.md"
+  ],
+  "license": "MIT"
+}

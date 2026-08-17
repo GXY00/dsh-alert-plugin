@@ -11,3 +11,7 @@ Thumbs.db
 
 # 本机开发脚本（含本机绝对路径，不入库）
 schema-check.mjs
+
+# 音效文件不入库（由用户自备，见 README）
+assets/*
+!assets/README.md
